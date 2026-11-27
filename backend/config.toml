@@ -1,0 +1,32 @@
+# TRAE Agent Chat 运行配置
+#
+# 用一条命令在「本机运行」与「火山云沙箱运行（方案 A）」之间切换：
+#   uv run trae_http.py --profile local      # 本机 stdio 拉起 traecli
+#   uv run trae_http.py --profile sandbox    # 沙箱容器内运行
+# 也可用环境变量 ACP_PROFILE=sandbox 指定（容器部署推荐）。
+# 参数的生效优先级：CLI 显式参数 > 环境变量 > 配置文件 > 内置默认值。
+
+# 缺省使用的 profile
+default_profile = "local"
+
+[profiles.local]
+# traecli 定位：留空则按 --trae > ACP_TRAE_BIN > PATH 顺序自动查找
+trae = ""
+host = "127.0.0.1"
+port = 8300
+model = ""              # 留空使用 traecli 默认模型
+prompt_timeout = 120.0  # 秒；0 表示不超时
+yolo = false            # 自动放行权限（无沙箱直行）
+debug = false           # 显示 traecli stderr
+workdir = ""            # 留空使用启动时当前工作目录
+
+[profiles.sandbox]
+# 方案 A：整份后端 + traecli 打包进火山云沙箱容器，本机只留前端
+trae = ""                          # 留空回落 ACP_TRAE_BIN 环境变量（Dockerfile 已设 /root/.local/bin/traecli）
+host = "0.0.0.0"                   # 监听全网卡，供同 Pod nginx 反代
+port = 8300
+model = ""
+prompt_timeout = 120.0
+yolo = true
+debug = false
+workdir = "/workspace"             # 沙箱内挂载的工作目录（项目产物落这里，可挂 TOS 持久化）

@@ -1,26 +1,93 @@
 "use strict";
 
 // ===== 配置 =====
-const DEFAULT_BASE = "http://127.0.0.1:8300";
+const ENV_DEFAULTS = { local: "http://127.0.0.1:8300", sandbox: "" };
 const apiBaseInput = document.getElementById("api-base");
-const messagesEl  = document.getElementById("messages");
-const inputEl     = document.getElementById("input");
-const sendBtn     = document.getElementById("send-btn");
-const resetBtn    = document.getElementById("reset-btn");
-const statusEl    = document.getElementById("status");
-const dotEl       = document.getElementById("dot");
+const envDropdown  = document.getElementById("env-dropdown");
+const envTrigger   = document.getElementById("env-trigger");
+const envMenu      = document.getElementById("env-menu");
+const envNameEl    = document.getElementById("env-name");
+const messagesEl   = document.getElementById("messages");
+const inputEl      = document.getElementById("input");
+const sendBtn      = document.getElementById("send-btn");
+const resetBtn     = document.getElementById("reset-btn");
+const statusEl     = document.getElementById("status");
+const dotEl        = document.getElementById("dot");
 
-// API 地址可改，持久化到 localStorage
-apiBaseInput.value = localStorage.getItem("trae_api_base") || DEFAULT_BASE;
-let API_BASE = apiBaseInput.value.replace(/\/+$/, "");
-apiBaseInput.addEventListener("change", () => {
-  API_BASE = apiBaseInput.value.trim().replace(/\/+$/, "");
-  localStorage.setItem("trae_api_base", API_BASE);
-  checkHealth();
+let API_BASE = "";
+let currentEnv = "local";
+
+// API 地址按「环境」分别持久化到 localStorage，切换环境互不干扰
+const ENV_META = { local: { name: "本地" }, sandbox: { name: "云端沙箱" } };
+
+function readBase(e) {
+  const key = `trae_api_base_${e}`;
+  const v = localStorage.getItem(key);
+  if (v !== null) return v;
+  if (e === "local") { // 迁移旧 key：历史单一地址视作本地地址
+    const legacy = localStorage.getItem("trae_api_base");
+    if (legacy) return legacy;
+  }
+  return ENV_DEFAULTS[e];
+}
+function openEnvMenu() {
+  envMenu.hidden = false;
+  envDropdown.classList.add("open");
+  envTrigger.setAttribute("aria-expanded", "true");
+}
+function closeEnvMenu() {
+  envMenu.hidden = true;
+  envDropdown.classList.remove("open");
+  envTrigger.setAttribute("aria-expanded", "false");
+}
+function applyEnv(e) {
+  currentEnv = e;
+  localStorage.setItem("trae_env", currentEnv);
+  envNameEl.textContent = ENV_META[currentEnv].name;
+  envDropdown.className = "env-dropdown " + currentEnv;
+  envMenu.querySelectorAll("[data-env]").forEach(li => {
+    const on = li.dataset.env === currentEnv;
+    li.classList.toggle("active", on);
+    li.setAttribute("aria-selected", String(on));
+  });
+  closeEnvMenu();
+  const base = readBase(currentEnv).trim().replace(/\/+$/, "");
+  API_BASE = base;
+  apiBaseInput.value = base;
+  apiBaseInput.placeholder = base ? "" : "输入该环境的 API 地址（如 http://沙箱网关域名）";
+  if (!base) {
+    dotEl.className = "dot offline";
+    statusEl.textContent = currentEnv === "sandbox" ? "未配置云端沙箱地址（请在上方填写）" : "未配置本地地址";
+  } else {
+    checkHealth();
+  }
+}
+
+envTrigger.addEventListener("click", () => {
+  if (envMenu.hidden) openEnvMenu(); else closeEnvMenu();
 });
+envMenu.addEventListener("click", ev => {
+  const li = ev.target.closest("[data-env]");
+  if (li) applyEnv(li.dataset.env);
+});
+document.addEventListener("click", ev => {
+  if (!envDropdown.contains(ev.target)) closeEnvMenu();
+});
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape") closeEnvMenu();
+});
+apiBaseInput.addEventListener("change", () => {
+  const v = apiBaseInput.value.trim().replace(/\/+$/, "");
+  localStorage.setItem(`trae_api_base_${currentEnv}`, v);
+  API_BASE = v;
+  if (v) checkHealth();
+});
+
+applyEnv(localStorage.getItem("trae_env") || "local");
 
 // ===== 健康检查：GET /api/health =====
 async function checkHealth() {
+  if (!API_BASE) return;
   try {
     const res = await fetch(`${API_BASE}/api/health`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

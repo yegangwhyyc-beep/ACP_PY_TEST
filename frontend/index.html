@@ -44,6 +44,27 @@
   <main id="messages"></main>
 
   <footer>
+    <div class="env-dropdown" id="env-dropdown">
+      <button type="button" class="env-trigger" id="env-trigger" aria-haspopup="listbox" aria-expanded="false">
+        <span class="env-dot" aria-hidden="true"></span>
+        <span class="env-name" id="env-name">本地</span>
+        <svg class="env-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <ul class="env-menu" id="env-menu" role="listbox" hidden>
+        <li role="option" data-env="local">
+          <span class="env-dot env-dot-local" aria-hidden="true"></span>
+          <span class="env-menu-name">本地</span>
+          <span class="env-desc">127.0.0.1</span>
+          <svg class="env-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </li>
+        <li role="option" data-env="sandbox">
+          <span class="env-dot env-dot-sandbox" aria-hidden="true"></span>
+          <span class="env-menu-name">云端沙箱</span>
+          <span class="env-desc">火山引擎</span>
+          <svg class="env-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </li>
+      </ul>
+    </div>
     <input id="input" type="text" placeholder="输入消息，回车发送…" autocomplete="off" autofocus />
     <button id="send-btn">发送</button>
   </footer>

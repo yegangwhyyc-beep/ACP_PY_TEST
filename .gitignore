@@ -10,3 +10,7 @@ __pycache__/
 .playwright-cli/
 *.png
 *.log
+
+# 中间产物目录（AGENTS.md 约定产物放这里，不入库）
+tempfile/
+.trae-html-share-packages/

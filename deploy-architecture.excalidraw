@@ -1,0 +1,819 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "mcp-excalidraw-server",
+  "elements": [
+    {
+      "id": "gh-zone",
+      "type": "rectangle",
+      "x": 40,
+      "y": 240,
+      "width": 260,
+      "height": 460,
+      "backgroundColor": "#FAFAFA",
+      "strokeColor": "#7373732E",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "roundness": {
+        "type": 3
+      },
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:35:05.159Z",
+      "updatedAt": "2026-11-26T07:35:05.159Z",
+      "version": 1
+    },
+    {
+      "id": "cr-zone",
+      "type": "rectangle",
+      "x": 360,
+      "y": 240,
+      "width": 220,
+      "height": 220,
+      "backgroundColor": "#FAFAFA",
+      "strokeColor": "#7373732E",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "roundness": {
+        "type": 3
+      },
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:35:05.159Z",
+      "updatedAt": "2026-11-26T07:35:05.159Z",
+      "version": 1
+    },
+    {
+      "id": "vke-zone",
+      "type": "rectangle",
+      "x": 680,
+      "y": 240,
+      "width": 480,
+      "height": 620,
+      "backgroundColor": "#654ACB",
+      "strokeColor": "#654ACB",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "roundness": {
+        "type": 3
+      },
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:35:05.159Z",
+      "updatedAt": "2026-11-26T07:35:05.159Z",
+      "version": 1
+    },
+    {
+      "id": "pod",
+      "type": "rectangle",
+      "x": 720,
+      "y": 300,
+      "width": 400,
+      "height": 520,
+      "backgroundColor": "#FFFFFF",
+      "strokeColor": "#7373735C",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "roundness": {
+        "type": 3
+      },
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:35:05.159Z",
+      "updatedAt": "2026-11-26T07:35:05.159Z",
+      "version": 1
+    },
+    {
+      "id": "gh-push",
+      "type": "rectangle",
+      "x": 60,
+      "y": 300,
+      "width": 220,
+      "height": 52,
+      "backgroundColor": "#FFFFFF",
+      "strokeColor": "#7373735C",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "label": {
+        "text": "git push → main"
+      },
+      "roundness": {
+        "type": 3
+      },
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:35:05.159Z",
+      "updatedAt": "2026-11-26T07:37:31.250Z",
+      "version": 2
+    },
+    {
+      "id": "gh-build",
+      "type": "rectangle",
+      "x": 60,
+      "y": 380,
+      "width": 220,
+      "height": 52,
+      "backgroundColor": "#FFFFFF",
+      "strokeColor": "#7373735C",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "label": {
+        "text": "构建镜像 backend / web"
+      },
+      "roundness": {
+        "type": 3
+      },
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:35:05.160Z",
+      "updatedAt": "2026-11-26T07:35:05.160Z",
+      "version": 1
+    },
+    {
+      "id": "gh-deploy",
+      "type": "rectangle",
+      "x": 60,
+      "y": 460,
+      "width": 220,
+      "height": 52,
+      "backgroundColor": "#FFFFFF",
+      "strokeColor": "#7373735C",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "label": {
+        "text": "kubectl apply 部署"
+      },
+      "roundness": {
+        "type": 3
+      },
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:35:05.160Z",
+      "updatedAt": "2026-11-26T07:35:05.160Z",
+      "version": 1
+    },
+    {
+      "id": "cr-web",
+      "type": "rectangle",
+      "x": 380,
+      "y": 300,
+      "width": 180,
+      "height": 52,
+      "backgroundColor": "#FFFFFF",
+      "strokeColor": "#7373735C",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "label": {
+        "text": "trae-chat-web:sha"
+      },
+      "roundness": {
+        "type": 3
+      },
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:35:05.160Z",
+      "updatedAt": "2026-11-26T07:35:05.160Z",
+      "version": 1
+    },
+    {
+      "id": "cr-backend",
+      "type": "rectangle",
+      "x": 380,
+      "y": 380,
+      "width": 180,
+      "height": 52,
+      "backgroundColor": "#FFFFFF",
+      "strokeColor": "#7373735C",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "label": {
+        "text": "trae-chat-backend:sha"
+      },
+      "roundness": {
+        "type": 3
+      },
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:35:05.160Z",
+      "updatedAt": "2026-11-26T07:35:05.160Z",
+      "version": 1
+    },
+    {
+      "id": "browser",
+      "type": "rectangle",
+      "x": 760,
+      "y": 130,
+      "width": 200,
+      "height": 52,
+      "backgroundColor": "#FFFFFF",
+      "strokeColor": "#7373735C",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "label": {
+        "text": "用户浏览器"
+      },
+      "roundness": {
+        "type": 3
+      },
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:35:05.160Z",
+      "updatedAt": "2026-11-26T07:35:05.160Z",
+      "version": 1
+    },
+    {
+      "id": "ingress",
+      "type": "rectangle",
+      "x": 1040,
+      "y": 130,
+      "width": 200,
+      "height": 52,
+      "backgroundColor": "#FFFFFF",
+      "strokeColor": "#7373735C",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "label": {
+        "text": "Ingress / CLB"
+      },
+      "roundness": {
+        "type": 3
+      },
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:35:05.160Z",
+      "updatedAt": "2026-11-26T07:35:05.160Z",
+      "version": 1
+    },
+    {
+      "id": "pod-web",
+      "type": "rectangle",
+      "x": 740,
+      "y": 360,
+      "width": 360,
+      "height": 64,
+      "backgroundColor": "#FFFFFF",
+      "strokeColor": "#7373735C",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "label": {
+        "text": "web · nginx\n静态前端 + 反代 /api"
+      },
+      "roundness": {
+        "type": 3
+      },
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:35:05.160Z",
+      "updatedAt": "2026-11-26T07:35:05.160Z",
+      "version": 1
+    },
+    {
+      "id": "pod-backend",
+      "type": "rectangle",
+      "x": 740,
+      "y": 460,
+      "width": 360,
+      "height": 64,
+      "backgroundColor": "#FFFFFF",
+      "strokeColor": "#7373735C",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "label": {
+        "text": "backend · uvicorn\ntrae_http.py"
+      },
+      "roundness": {
+        "type": 3
+      },
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:35:05.160Z",
+      "updatedAt": "2026-11-26T07:35:05.160Z",
+      "version": 1
+    },
+    {
+      "id": "pod-traecli",
+      "type": "rectangle",
+      "x": 740,
+      "y": 560,
+      "width": 360,
+      "height": 56,
+      "backgroundColor": "#FFFFFF",
+      "strokeColor": "#7373735C",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "label": {
+        "text": "traecli acp serve"
+      },
+      "roundness": {
+        "type": 3
+      },
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:35:05.160Z",
+      "updatedAt": "2026-11-26T07:35:05.160Z",
+      "version": 1
+    },
+    {
+      "id": "model",
+      "type": "rectangle",
+      "x": 1240,
+      "y": 560,
+      "width": 240,
+      "height": 56,
+      "backgroundColor": "#FFFFFF",
+      "strokeColor": "#7373735C",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "label": {
+        "text": "云端模型服务\n(traecli 内部联网)"
+      },
+      "roundness": {
+        "type": 3
+      },
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:35:05.160Z",
+      "updatedAt": "2026-11-26T07:35:05.160Z",
+      "version": 1
+    },
+    {
+      "id": "a-browser-ingress",
+      "type": "arrow",
+      "x": 968,
+      "y": 156,
+      "strokeColor": "#737373",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          64,
+          0
+        ]
+      ],
+      "start": {
+        "id": "browser"
+      },
+      "end": {
+        "id": "ingress"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "createdAt": "2026-11-26T07:35:06.449Z",
+      "updatedAt": "2026-11-26T07:39:24.997Z",
+      "version": 2,
+      "roundness": null,
+      "elbowed": false
+    },
+    {
+      "id": "a-ingress-vke",
+      "type": "arrow",
+      "x": 1121.582046874344,
+      "y": 188.9848796886745,
+      "strokeColor": "#737373",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -24.585413545642496,
+          44.03024062265098
+        ]
+      ],
+      "start": {
+        "id": "ingress"
+      },
+      "end": {
+        "id": "vke-zone"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "createdAt": "2026-11-26T07:35:06.449Z",
+      "updatedAt": "2026-11-26T07:40:02.044Z",
+      "version": 2,
+      "roundness": null,
+      "elbowed": false
+    },
+    {
+      "id": "a-push-build",
+      "type": "arrow",
+      "x": 170,
+      "y": 360,
+      "strokeColor": "#737373",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          12
+        ]
+      ],
+      "start": {
+        "id": "gh-push"
+      },
+      "end": {
+        "id": "gh-build"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "createdAt": "2026-11-26T07:35:06.449Z",
+      "updatedAt": "2026-11-26T07:40:03.932Z",
+      "version": 2,
+      "roundness": null,
+      "elbowed": false
+    },
+    {
+      "id": "a-build-deploy",
+      "type": "arrow",
+      "x": 170,
+      "y": 440,
+      "strokeColor": "#737373",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          12
+        ]
+      ],
+      "start": {
+        "id": "gh-build"
+      },
+      "end": {
+        "id": "gh-deploy"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "createdAt": "2026-11-26T07:35:06.449Z",
+      "updatedAt": "2026-11-26T07:40:05.251Z",
+      "version": 2,
+      "roundness": null,
+      "elbowed": false
+    },
+    {
+      "id": "a-push-img",
+      "type": "arrow",
+      "x": 288,
+      "y": 406,
+      "strokeColor": "#737373",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          84,
+          0
+        ]
+      ],
+      "start": {
+        "id": "gh-build"
+      },
+      "end": {
+        "id": "cr-backend"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "createdAt": "2026-11-26T07:35:06.449Z",
+      "updatedAt": "2026-11-26T07:40:06.749Z",
+      "version": 2,
+      "roundness": null,
+      "elbowed": false
+    },
+    {
+      "id": "a-pull-img",
+      "type": "arrow",
+      "x": 553.5430666885732,
+      "y": 434.5902939334228,
+      "strokeColor": "#737373",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          158.88789259687962,
+          54.37496768871
+        ]
+      ],
+      "start": {
+        "id": "cr-backend"
+      },
+      "end": {
+        "id": "pod"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "createdAt": "2026-11-26T07:35:06.449Z",
+      "updatedAt": "2026-11-26T07:40:08.656Z",
+      "version": 2,
+      "roundness": null,
+      "elbowed": false
+    },
+    {
+      "id": "a-deploy",
+      "type": "arrow",
+      "x": 287.96134158564837,
+      "y": 497.638852369784,
+      "strokeColor": "#654ACB",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          424.07731682870326,
+          41.84229526043214
+        ]
+      ],
+      "start": {
+        "id": "gh-deploy"
+      },
+      "end": {
+        "id": "pod"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "createdAt": "2026-11-26T07:35:06.449Z",
+      "updatedAt": "2026-11-26T07:40:10.393Z",
+      "version": 2,
+      "roundness": null,
+      "elbowed": false
+    },
+    {
+      "id": "a-web-backend",
+      "type": "arrow",
+      "x": 920,
+      "y": 432,
+      "strokeColor": "#737373",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          20
+        ]
+      ],
+      "start": {
+        "id": "pod-web"
+      },
+      "end": {
+        "id": "pod-backend"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "createdAt": "2026-11-26T07:35:06.449Z",
+      "updatedAt": "2026-11-26T07:40:11.812Z",
+      "version": 2,
+      "roundness": null,
+      "elbowed": false
+    },
+    {
+      "id": "a-backend-traecli",
+      "type": "arrow",
+      "x": 920,
+      "y": 532,
+      "strokeColor": "#737373",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          20
+        ]
+      ],
+      "start": {
+        "id": "pod-backend"
+      },
+      "end": {
+        "id": "pod-traecli"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "createdAt": "2026-11-26T07:35:06.449Z",
+      "updatedAt": "2026-11-26T07:40:13.173Z",
+      "version": 2,
+      "roundness": null,
+      "elbowed": false
+    },
+    {
+      "id": "a-traecli-model",
+      "type": "arrow",
+      "x": 1108,
+      "y": 588,
+      "strokeColor": "#737373",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          124,
+          0
+        ]
+      ],
+      "start": {
+        "id": "pod-traecli"
+      },
+      "end": {
+        "id": "model"
+      },
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "createdAt": "2026-11-26T07:35:06.449Z",
+      "updatedAt": "2026-11-26T07:40:14.511Z",
+      "version": 2,
+      "roundness": null,
+      "elbowed": false
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 40,
+      "y": 28,
+      "width": 640,
+      "height": 40,
+      "backgroundColor": "transparent",
+      "strokeColor": "#0A0A0A",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "opacity": 100,
+      "text": "TRAE Agent Chat 部署架构",
+      "fontSize": 28,
+      "fontFamily": 2,
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:36:16.418Z",
+      "updatedAt": "2026-11-26T07:39:32.917Z",
+      "version": 3
+    },
+    {
+      "id": "subtitle",
+      "type": "text",
+      "x": 40,
+      "y": 74,
+      "width": 940,
+      "height": 24,
+      "backgroundColor": "transparent",
+      "strokeColor": "#404040",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "opacity": 100,
+      "text": "GitHub Actions 自动部署 → 火山引擎 VKE · 单 Pod 双容器（nginx 反代 + uvicorn/traecli）",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:36:16.418Z",
+      "updatedAt": "2026-11-26T07:36:16.418Z",
+      "version": 1
+    },
+    {
+      "id": "gh-label",
+      "type": "text",
+      "x": 60,
+      "y": 256,
+      "width": 240,
+      "height": 28,
+      "backgroundColor": "transparent",
+      "strokeColor": "#0A0A0A",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "opacity": 100,
+      "text": "CI/CD · GitHub Actions",
+      "fontSize": 20,
+      "fontFamily": 2,
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:36:16.418Z",
+      "updatedAt": "2026-11-26T07:36:16.418Z",
+      "version": 1
+    },
+    {
+      "id": "cr-label",
+      "type": "text",
+      "x": 380,
+      "y": 256,
+      "width": 200,
+      "height": 28,
+      "backgroundColor": "transparent",
+      "strokeColor": "#0A0A0A",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "opacity": 100,
+      "text": "火山引擎镜像仓库 CR",
+      "fontSize": 20,
+      "fontFamily": 2,
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:36:16.418Z",
+      "updatedAt": "2026-11-26T07:36:16.418Z",
+      "version": 1
+    },
+    {
+      "id": "vke-label",
+      "type": "text",
+      "x": 700,
+      "y": 256,
+      "width": 440,
+      "height": 28,
+      "backgroundColor": "transparent",
+      "strokeColor": "#FFFFFF",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "opacity": 100,
+      "text": "VKE K8s 集群 · 火山引擎",
+      "fontSize": 20,
+      "fontFamily": 2,
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:36:16.418Z",
+      "updatedAt": "2026-11-26T07:36:16.418Z",
+      "version": 1
+    },
+    {
+      "id": "pod-label",
+      "type": "text",
+      "x": 740,
+      "y": 316,
+      "width": 380,
+      "height": 28,
+      "backgroundColor": "transparent",
+      "strokeColor": "#0A0A0A",
+      "strokeWidth": 1,
+      "roughness": 0,
+      "opacity": 100,
+      "text": "Pod · replicas=1",
+      "fontSize": 20,
+      "fontFamily": 2,
+      "fillStyle": "solid",
+      "createdAt": "2026-11-26T07:36:16.418Z",
+      "updatedAt": "2026-11-26T07:36:16.418Z",
+      "version": 1
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#F7F6F5",
+    "gridSize": null
+  }
+}

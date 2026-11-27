@@ -1,0 +1,71 @@
+name: Build & Deploy to Volcengine VKE
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:        # 支持手动触发
+
+env:
+  # 火山引擎镜像仓库地址（按实际区域替换，如 cr-cn-shanghai.volces.com）
+  REGISTRY: gangsanboxcr-cn-beijing.cr.volces.com
+  # 镜像仓库命名空间（在火山引擎 CR 控制台创建）
+  NAMESPACE: gang-cr
+  # K8s 部署目标命名空间
+  VKE_NAMESPACE: default
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 用 git 提交短哈希作为镜像 tag，保证每次构建可追溯、可回滚
+      - name: Set image tags
+        id: meta
+        run: |
+          echo "backend=${REGISTRY}/${NAMESPACE}/trae-chat-backend:${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "web=${REGISTRY}/${NAMESPACE}/trae-chat-web:${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      # 登录火山引擎镜像仓库（--password-stdin 避免密码出现在命令行/日志）
+      - name: Login to Volcengine CR
+        run: |
+          echo "${{ secrets.VOLC_CR_PASSWORD }}" | \
+            docker login "$REGISTRY" -u "${{ secrets.VOLC_CR_USERNAME }}" --password-stdin
+
+      # 构建后端镜像（上下文为 backend/；Dockerfile 内会联网安装 traecli）
+      - name: Build & push backend
+        run: |
+          docker build -f backend/Dockerfile \
+            -t "${{ steps.meta.outputs.backend }}" backend/
+          docker push "${{ steps.meta.outputs.backend }}"
+
+      # 构建前端镜像（nginx 托管静态页 + 反代 /api）
+      - name: Build & push web
+        run: |
+          docker build -f frontend/Dockerfile \
+            -t "${{ steps.meta.outputs.web }}" frontend/
+          docker push "${{ steps.meta.outputs.web }}"
+
+      # 配置 kubectl 连接 VKE 集群（kubeconfig 从 Secret 注入，不落盘仓库）
+      - name: Configure kubectl
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.VKE_KUBECONFIG }}" > ~/.kube/config
+
+      # 把 traecli PAT 从 GitHub Secret 写入集群 Secret（运行时认证用，避免打进镜像）
+      - name: Upsert traecli PAT secret
+        run: |
+          kubectl create secret generic trae-secret \
+            --from-literal=token="${{ secrets.TRAECLI_PAT }}" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      # 用 envsubst 替换 deploy.yaml 中的 ${BACKEND_IMAGE}/${WEB_IMAGE} 占位符后应用，
+      # 再等待 Deployment 滚动就绪（最多 300s）
+      - name: Deploy to VKE
+        run: |
+          BACKEND_IMAGE="${{ steps.meta.outputs.backend }}" \
+          WEB_IMAGE="${{ steps.meta.outputs.web }}" \
+            envsubst < deploy/deploy.yaml | \
+            kubectl apply -n "$VKE_NAMESPACE" -f -
+          kubectl -n "$VKE_NAMESPACE" rollout status deploy/trae-chat --timeout=300s

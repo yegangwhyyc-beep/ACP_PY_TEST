@@ -49,6 +49,7 @@ from acp.schema import (
 )
 
 from trae import TraeClient, _resolve_trae_cli, _send_prompt, _shutdown
+from config_loader import load_profile
 
 
 def _block_text(content: object) -> str:
@@ -119,12 +120,14 @@ class AgentManager:
         auto_approve: bool,
         prompt_timeout: float | None,
         debug: bool = False,
+        workdir: str | None = None,
     ) -> None:
         self._trae_bin = trae_bin
         self._model = model
         self._auto_approve = auto_approve
         self._prompt_timeout = prompt_timeout
         self._debug = debug
+        self._workdir = workdir
         self.proc: asyncio.subprocess.Process | None = None
         self.conn: Any = None
         self.client: CollectingTraeClient | None = None
@@ -155,7 +158,7 @@ class AgentManager:
                 await self._ensure_started_locked()
                 assert self.session_id is not None
                 return self.session_id
-            session = await self.conn.new_session(cwd=os.getcwd(), mcp_servers=[])
+            session = await self.conn.new_session(cwd=self._workdir or os.getcwd(), mcp_servers=[])
             self.session_id = session.session_id
             return self.session_id
 
@@ -175,7 +178,12 @@ class AgentManager:
                     await asyncio.wait_for(self.conn.cancel(session_id=self.session_id), timeout=2)
                 raise HTTPException(status_code=504, detail="agent prompt timed out") from None
             except RequestError as err:
-                raise HTTPException(status_code=502, detail=f"agent request error: {err}") from err
+                data = getattr(err, "data", None)
+                detail = f"agent request error: {err}"
+                if data:
+                    detail += f"; data={data!r}"
+                print(f"[trae_http] prompt error: {detail}", file=sys.stderr)
+                raise HTTPException(status_code=502, detail=detail) from err
             except HTTPException:
                 raise
             except Exception as exc:  # broken pipe / dead subprocess, etc.
@@ -233,7 +241,7 @@ class AgentManager:
             client_info=Implementation(name="trae-http-client", title="TRAE HTTP Client", version="0.1.0"),
         )
         self.protocol_version = init_resp.protocol_version
-        session = await self.conn.new_session(cwd=os.getcwd(), mcp_servers=[])
+        session = await self.conn.new_session(cwd=self._workdir or os.getcwd(), mcp_servers=[])
         self.session_id = session.session_id
 
 
@@ -325,17 +333,18 @@ async def reset_session() -> dict[str, str]:
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv[1:]
-    parser = argparse.ArgumentParser(description="Expose the TRAE CLI ACP client as an HTTP API.")
-    parser.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1)")
-    parser.add_argument("--port", type=int, default=8300, help="Bind port (default: 8300)")
+    parser = argparse.ArgumentParser(
+        description="Expose the TRAE CLI ACP client as an HTTP API.",
+        # 未显式传入的 CLI 参数不进入 namespace，从而可用配置文件值回落
+        argument_default=argparse.SUPPRESS,
+    )
+    parser.add_argument("--config", help="配置文件路径（默认 config.toml，可用 ACP_CONFIG 覆盖）")
+    parser.add_argument("--profile", help="运行 profile：local / sandbox（覆盖 ACP_PROFILE 与 default_profile）")
+    parser.add_argument("--host", help="Bind address")
+    parser.add_argument("--port", type=int, help="Bind port")
     parser.add_argument("--trae", help="Path to the traecli binary")
     parser.add_argument("--model", help='Model identifier (passed to traecli as -c model="...")')
-    parser.add_argument(
-        "--prompt-timeout",
-        type=float,
-        default=120.0,
-        help="Default seconds to wait for a prompt to finish; 0 disables",
-    )
+    parser.add_argument("--prompt-timeout", type=float, help="Default seconds to wait for a prompt to finish; 0 disables")
     parser.add_argument("--debug", action="store_true", help="Show traecli stderr output")
     parser.add_argument(
         "--yolo",
@@ -344,16 +353,36 @@ def main(argv: list[str] | None = None) -> int:
     )
     ns = parser.parse_args(args)
 
+    config_path = getattr(ns, "config", None) or os.environ.get("ACP_CONFIG") or "config.toml"
+    cfg = load_profile(config_path, getattr(ns, "profile", None))
+
+    def pick(key: str, default: Any) -> Any:
+        # 优先级：CLI 显式传入 > 配置文件 > 内置默认
+        if hasattr(ns, key):
+            return getattr(ns, key)
+        value = cfg.get(key)
+        return default if value in (None, "") else value
+
+    host = pick("host", "127.0.0.1")
+    port = pick("port", 8300)
+    trae_bin = pick("trae", None) or None
+    model = pick("model", None) or None
+    yolo = pick("yolo", False)
+    debug = pick("debug", False)
+    prompt_timeout = pick("prompt_timeout", 120.0)
+    workdir = pick("workdir", None) or None
+
     global manager
     manager = AgentManager(
-        trae_bin=ns.trae,
-        model=ns.model,
-        auto_approve=ns.yolo,
-        prompt_timeout=None if ns.prompt_timeout == 0 else ns.prompt_timeout,
-        debug=ns.debug,
+        trae_bin=trae_bin,
+        model=model,
+        auto_approve=yolo,
+        prompt_timeout=None if prompt_timeout == 0 else prompt_timeout,
+        debug=debug,
+        workdir=workdir,
     )
 
-    uvicorn.run(app, host=ns.host, port=ns.port)
+    uvicorn.run(app, host=host, port=port)
     return 0
 
 

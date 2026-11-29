@@ -36,6 +36,17 @@ jobs:
             --from-literal=token="${{ secrets.TRAECLI_PAT }}" \
             --dry-run=client -o yaml | kubectl apply -f -
 
+      # 创建镜像拉取凭证（VKE 节点从私有 CR 拉镜像用，避免 pull access denied）
+      - name: Create imagePull secret
+        run: |
+          kubectl create secret docker-registry volc-cr-secret \
+            --docker-server="$REGISTRY" \
+            --docker-username="${{ secrets.VOLC_CR_USERNAME }}" \
+            --docker-password="${{ secrets.VOLC_CR_PASSWORD }}" \
+            --docker-email="not-used@example.com" \
+            -n "$VKE_NAMESPACE" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
       # 用 envsubst 替换 deploy.yaml 中的 ${BACKEND_IMAGE}/${WEB_IMAGE} 占位符后应用，
       # 再等待 Deployment 滚动就绪（最多 300s）
       - name: Deploy to VKE

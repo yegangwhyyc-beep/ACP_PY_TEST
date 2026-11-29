@@ -13,6 +13,8 @@ spec:
     metadata:
       labels: { app: trae-chat }
     spec:
+      imagePullSecrets:
+        - name: volc-cr-secret   # 拉取私有镜像仓库凭证（docker-registry 类型）
       containers:
         - name: backend
           image: ${BACKEND_IMAGE}

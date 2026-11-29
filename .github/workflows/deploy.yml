@@ -15,10 +15,10 @@ env:
 
 jobs:
   build-and-deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5  # v5 已切 Node 24，消除 Node 20 弃用警告
 
       # 用 git 提交短哈希作为镜像 tag，保证每次构建可追溯、可回滚
       - name: Set image tags

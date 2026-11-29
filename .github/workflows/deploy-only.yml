@@ -1,0 +1,47 @@
+name: Deploy to VKE (CD only)
+
+# 只做部署，不重新构建/推送镜像。适用于镜像已存在于 CR、只想验证 VKE 部署的场景。
+# 手动触发时填写镜像 tag（即之前 build 流程里用 git 短哈希打的 tag）。
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: '镜像 tag（例如 git 短哈希 abc1234，backend/web 共用同一 tag）'
+        required: true
+        default: ''
+
+env:
+  REGISTRY: gangsanboxcr-cn-beijing.cr.volces.com
+  NAMESPACE: gang-cr
+  VKE_NAMESPACE: default
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      # 配置 kubectl 连接 VKE 集群（kubeconfig 从 Secret 注入，不落盘仓库）
+      - name: Configure kubectl
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.VKE_KUBECONFIG }}" > ~/.kube/config
+
+      # 把 traecli PAT 从 GitHub Secret 写入集群 Secret（运行时认证用，避免打进镜像）
+      - name: Upsert traecli PAT secret
+        run: |
+          kubectl create secret generic trae-secret \
+            --from-literal=token="${{ secrets.TRAECLI_PAT }}" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      # 用 envsubst 替换 deploy.yaml 中的 ${BACKEND_IMAGE}/${WEB_IMAGE} 占位符后应用，
+      # 再等待 Deployment 滚动就绪（最多 300s）
+      - name: Deploy to VKE
+        run: |
+          BACKEND_IMAGE="${REGISTRY}/${NAMESPACE}/trae-chat-backend:${{ inputs.image_tag }}" \
+          WEB_IMAGE="${REGISTRY}/${NAMESPACE}/trae-chat-web:${{ inputs.image_tag }}" \
+            envsubst < deploy/deploy.yaml | \
+            kubectl apply -n "$VKE_NAMESPACE" -f -
+          kubectl -n "$VKE_NAMESPACE" rollout status deploy/trae-chat --timeout=300s

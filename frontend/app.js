@@ -1,7 +1,10 @@
 "use strict";
 
 // ===== 配置 =====
-const ENV_DEFAULTS = { local: "http://127.0.0.1:8300", sandbox: "" };
+const ENV_DEFAULTS = {
+  local: location.protocol === "file:" ? "http://127.0.0.1:8300" : "",
+  sandbox: ""
+};
 const apiBaseInput = document.getElementById("api-base");
 const envDropdown  = document.getElementById("env-dropdown");
 const envTrigger   = document.getElementById("env-trigger");
@@ -54,13 +57,8 @@ function applyEnv(e) {
   const base = readBase(currentEnv).trim().replace(/\/+$/, "");
   API_BASE = base;
   apiBaseInput.value = base;
-  apiBaseInput.placeholder = base ? "" : "输入该环境的 API 地址（如 http://沙箱网关域名）";
-  if (!base) {
-    dotEl.className = "dot offline";
-    statusEl.textContent = currentEnv === "sandbox" ? "未配置云端沙箱地址（请在上方填写）" : "未配置本地地址";
-  } else {
-    checkHealth();
-  }
+  apiBaseInput.placeholder = base ? "" : "留空 = 同源相对路径 /api";
+  checkHealth();
 }
 
 envTrigger.addEventListener("click", () => {
@@ -80,14 +78,13 @@ apiBaseInput.addEventListener("change", () => {
   const v = apiBaseInput.value.trim().replace(/\/+$/, "");
   localStorage.setItem(`trae_api_base_${currentEnv}`, v);
   API_BASE = v;
-  if (v) checkHealth();
+  checkHealth();
 });
 
 applyEnv(localStorage.getItem("trae_env") || "local");
 
 // ===== 健康检查：GET /api/health =====
 async function checkHealth() {
-  if (!API_BASE) return;
   try {
     const res = await fetch(`${API_BASE}/api/health`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

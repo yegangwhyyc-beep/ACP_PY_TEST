@@ -482,8 +482,19 @@ async function sendMessage() {
 }
 
 // ===== 新会话：POST /api/session/reset =====
+// 后端只有一个 ACP 会话，跑任务时开不了第二个会话：先中断当前 prompt，等它收尾后再重置
+function waitIdle() {
+  return new Promise(resolve => {
+    const timer = setInterval(() => {
+      if (!busy) { clearInterval(timer); resolve(); }
+    }, 50);
+  });
+}
 resetBtn.addEventListener("click", async () => {
-  if (busy) return;
+  if (busy) {
+    abortController && abortController.abort();
+    await waitIdle();
+  }
   try {
     const res = await fetch(`${API_BASE}/api/session/reset`, { method: "POST" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

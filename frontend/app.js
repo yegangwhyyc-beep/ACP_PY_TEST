@@ -302,6 +302,7 @@ taskListEl.addEventListener("click", ev => {
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
   renderSidebar();
+  syncComposer();
   inputEl.focus();
 });
 
@@ -347,12 +348,26 @@ resizerEl.addEventListener("pointerdown", ev => {
 let busy = false;
 let abortController = null; // 任务中非空；abort() 断开 SSE，后端断连即取消 prompt
 let liveView = null;        // 运行中的流式气泡：{ taskId, wrap }，切走再切回时接回页面
+// 按钮跟随当前查看的任务：只有正看着在跑的那个任务才是「取消」，历史任务是「发送」
+function runningHere() {
+  return busy && !!liveView && liveView.taskId === viewId;
+}
+function syncComposer() {
+  const canceling = runningHere();
+  sendBtn.textContent = canceling ? "取消" : "发送";
+  sendBtn.classList.toggle("canceling", canceling);
+}
 async function sendMessage() {
   const text = inputEl.value.trim();
-  if (!text || busy) return;
+  if (!text) return;
+  if (busy) {
+    if (runningHere()) return; // 当前任务正在跑，等它结束再发
+    // 别的任务在跑：单会话后端没法并发，先中断它再在该任务里发送
+    abortController && abortController.abort();
+    await waitIdle();
+    if (busy) return; // 期间已有别的发送接管
+  }
   busy = true;
-  sendBtn.textContent = "取消";
-  sendBtn.classList.add("canceling");
   abortController = new AbortController();
   inputEl.value = "";
 
@@ -376,6 +391,7 @@ async function sendMessage() {
 
   const bubble = addBubble("思考中…", "assistant", "typing");
   liveView = { taskId: task.id, wrap: bubble.parentElement };
+  syncComposer(); // liveView 就绪后才能判定「正在看的这个任务是否在跑」
   const placeholder = bubble.firstChild; // “思考中…” 文本节点
   const content = document.createElement("div"); // markdown 渲染目标，与事件区隔离
   bubble.appendChild(content);
@@ -473,8 +489,7 @@ async function sendMessage() {
     bubble.classList.remove("typing");
     busy = false;
     abortController = null;
-    sendBtn.textContent = "发送";
-    sendBtn.classList.remove("canceling");
+    syncComposer();
     inputEl.focus();
     messagesEl.scrollTop = messagesEl.scrollHeight;
     checkHealth();
@@ -515,11 +530,12 @@ resetBtn.addEventListener("click", async () => {
   }
 });
 
-// 任务中点按钮 = 取消；空闲时 = 发送
+// 任务中点按钮 = 取消；其它情况（空闲 / 查看别的任务）= 发送
 sendBtn.addEventListener("click", () => {
-  if (busy) abortController && abortController.abort();
+  if (runningHere()) abortController && abortController.abort();
   else sendMessage();
 });
 inputEl.addEventListener("keydown", e => { if (e.key === "Enter") sendMessage(); });
 
 showWelcome("你好，我是 TRAE Agent（通过 traecli ACP 接入）。确保 trae_http.py 已在运行，然后随便聊点什么吧。");
+syncComposer();

@@ -36,6 +36,17 @@
     </div>
   </div>
 
+  <div class="body">
+
+    <!-- ===== 左侧：历史任务列表 ===== -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-head">历史任务</div>
+      <ul id="task-list" class="task-list"></ul>
+      <div id="task-empty" class="task-empty" hidden>暂无历史任务</div>
+    </aside>
+    <div id="resizer" class="resizer" role="separator" aria-orientation="vertical" title="拖动调整宽度"></div>
+
+    <div class="chat">
   <div class="settings">
     <label for="api-base">API 地址</label>
     <input id="api-base" type="text" spellcheck="false" />
@@ -68,6 +79,9 @@
     <input id="input" type="text" placeholder="输入消息，回车发送…" autocomplete="off" autofocus />
     <button id="send-btn">发送</button>
   </footer>
+    </div>
+
+  </div>
 </div>
 
 <script src="marked.min.js"></script>

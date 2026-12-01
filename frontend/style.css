@@ -15,7 +15,7 @@ body {
   display: flex; align-items: center; justify-content: center;
 }
 .app {
-  width: 100%; max-width: 760px; height: 94vh;
+  width: 100%; max-width: 1080px; height: 94vh;
   background: var(--panel); border: 1px solid var(--border);
   border-radius: 20px; display: flex; flex-direction: column;
   overflow: hidden; box-shadow: 0 18px 50px rgba(31,35,41,.12);
@@ -74,6 +74,57 @@ button.act {
 }
 button.act:hover { background: rgba(255,255,255,.26); border-color: rgba(255,255,255,.5); }
 
+/* ===== 主体：左侧历史任务 + 右侧对话 ===== */
+/* --sidebar-w 由拖动分隔线调整（app.js），窄屏媒体查询覆盖为固定值 */
+.body { flex: 1; min-height: 0; min-width: 0; display: flex; --sidebar-w: 230px; }
+.chat { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sidebar {
+  width: var(--sidebar-w); flex-shrink: 0; display: flex; flex-direction: column;
+  background: #fbfcfe;
+}
+/* 分隔线：可左右拖动 */
+.resizer {
+  width: 6px; flex-shrink: 0; position: relative; z-index: 5;
+  cursor: col-resize; touch-action: none; background: transparent;
+}
+.resizer::before {
+  content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
+  transform: translateX(-50%); background: var(--border); transition: background .12s;
+}
+.resizer:hover::before, .body.resizing .resizer::before { background: var(--user); }
+.body.resizing, .body.resizing * { cursor: col-resize !important; user-select: none !important; }
+.sidebar-head {
+  flex-shrink: 0; padding: 14px 16px 8px;
+  font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .6px;
+}
+.task-list {
+  flex: 1; overflow-y: auto; list-style: none; padding: 0 8px 8px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.task-list li {
+  display: flex; align-items: center; border-radius: 10px; cursor: pointer;
+  transition: background .12s;
+}
+.task-list li:hover { background: #f0f2f8; }
+.task-list li.active { background: rgba(79,110,247,.10); }
+.task-info { flex: 1; min-width: 0; padding: 8px 10px; }
+.task-title {
+  display: block; font-size: 13px; color: var(--bot-text); line-height: 1.4;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 2px; font-size: 11px; color: var(--muted); }
+.task-badge { color: var(--user); font-weight: 600; }
+.task-del {
+  flex-shrink: 0; width: 22px; height: 22px; margin-right: 6px;
+  border: none; border-radius: 6px; background: transparent; color: var(--muted);
+  font-size: 15px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .12s;
+}
+.task-list li:hover .task-del { opacity: 1; }
+.task-del:hover { background: #fdecec; color: var(--danger); }
+.task-empty { padding: 16px; font-size: 12px; color: var(--muted); text-align: center; }
+.task-empty[hidden] { display: none; }
+.task-list:empty { flex: 0; } /* 无任务时让空态紧跟标题 */
+
 /* ===== 设置行 ===== */
 .settings { display: flex; align-items: center; gap: 8px; padding: 8px 20px; border-bottom: 1px solid var(--border); background: #fbfcfe; }
 .settings label { font-size: 12px; color: var(--muted); flex-shrink: 0; }
@@ -126,7 +177,7 @@ footer {
   border-top: 1px solid var(--border); background: #fbfcfe;
 }
 footer input[type=text] {
-  flex: 1; padding: 10px 14px; border: 1px solid var(--border);
+  flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid var(--border);
   border-radius: 12px; font-size: 14px; outline: none; background: #fff;
   transition: border-color .15s, box-shadow .15s;
 }
@@ -196,15 +247,19 @@ footer button.canceling:hover:not(:disabled) {
 }
 
 /* ===== 滚动条 ===== */
-#messages::-webkit-scrollbar, details.extra .items::-webkit-scrollbar { width: 6px; }
-#messages::-webkit-scrollbar-thumb, details.extra .items::-webkit-scrollbar-thumb {
+#messages::-webkit-scrollbar, details.extra .items::-webkit-scrollbar,
+.task-list::-webkit-scrollbar { width: 6px; }
+#messages::-webkit-scrollbar-thumb, details.extra .items::-webkit-scrollbar-thumb,
+.task-list::-webkit-scrollbar-thumb {
   background: #cdd3de; border-radius: 3px;
 }
-#messages::-webkit-scrollbar-thumb:hover, details.extra .items::-webkit-scrollbar-thumb:hover { background: #b3bac8; }
+#messages::-webkit-scrollbar-thumb:hover, details.extra .items::-webkit-scrollbar-thumb:hover,
+.task-list::-webkit-scrollbar-thumb:hover { background: #b3bac8; }
 
 /* ===== 响应式 ===== */
 @media (max-width: 640px) {
   .app { height: 100vh; max-width: 100%; border-radius: 0; border: none; }
+  .body { --sidebar-w: 140px; }
   .banner-inner { flex-direction: column; align-items: flex-start; padding: 16px 18px; }
   .banner-side { width: 100%; justify-content: space-between; }
   .conn { flex: 1; }

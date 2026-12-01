@@ -16,6 +16,8 @@ const sendBtn      = document.getElementById("send-btn");
 const resetBtn     = document.getElementById("reset-btn");
 const statusEl     = document.getElementById("status");
 const dotEl        = document.getElementById("dot");
+const taskListEl   = document.getElementById("task-list");
+const taskEmptyEl  = document.getElementById("task-empty");
 
 let API_BASE = "";
 let currentEnv = "local";
@@ -177,9 +179,174 @@ function createExtras(bubble) {
   };
 }
 
+// ===== 历史任务列表（localStorage 持久化） =====
+// 「新会话」会立即建一个空任务；空任务在首条消息后补上标题。点击任一任务即切回继续对话
+const TASKS_KEY = "trae_tasks";
+const MAX_TASKS = 50;
+const CONTEXT_MAX_CHARS = 6000; // 续聊时重放历史上下文的上限，避免首条消息过大
+let tasks = loadTasks();     // 按创建时间升序
+let currentTask = null;      // 当前对话的任务（null = 尚未开始）
+let viewId = null;           // 消息区正在展示的任务 id；null = 欢迎页
+let syncedTaskId = null;     // 服务端 ACP 会话当前承载的任务 id（服务端只保留一个会话）；null = 未知
+
+function loadTasks() {
+  try { return JSON.parse(localStorage.getItem(TASKS_KEY)) || []; } catch { return []; }
+}
+function saveTasks() {
+  if (tasks.length > MAX_TASKS) tasks = tasks.slice(-MAX_TASKS);
+  try { localStorage.setItem(TASKS_KEY, JSON.stringify(tasks)); } catch {}
+}
+function fmtTime(ts) {
+  const d = new Date(ts);
+  const p = n => String(n).padStart(2, "0");
+  return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function taskTitle(text) {
+  const line = text.trim().split("\n")[0];
+  return line.length > 30 ? line.slice(0, 30) + "…" : line;
+}
+// 服务端只有一个 ACP 会话，切回旧任务时把该任务的历史对话重放给 agent，才能接着聊
+const FAILED_REPLY_RE = /^(请求失败：|新会话创建失败：|⏹ 已取消)/;
+function buildTaskContext(task) {
+  const lines = [];
+  let total = 0;
+  for (let i = task.messages.length - 1; i >= 0; i--) { // 从最近往回取，超出预算即停
+    const m = task.messages[i];
+    if (!m.text || (m.role === "assistant" && FAILED_REPLY_RE.test(m.text))) continue;
+    const line = `${m.role === "user" ? "用户" : "助手"}：${m.text}`;
+    if (total + line.length > CONTEXT_MAX_CHARS) break;
+    total += line.length;
+    lines.unshift(line);
+  }
+  if (!lines.length) return "";
+  return `（以下是本任务此前的对话记录，请据此衔接，无需复述）\n${lines.join("\n")}\n（历史记录结束，下面是新消息）\n\n`;
+}
+function renderSidebar() {
+  taskListEl.innerHTML = "";
+  taskEmptyEl.hidden = tasks.length > 0;
+  [...tasks].reverse().forEach(t => {
+    const li = document.createElement("li");
+    li.dataset.id = t.id;
+    if (t.id === viewId) li.classList.add("active");
+
+    const info = document.createElement("div");
+    info.className = "task-info";
+    const title = document.createElement("span");
+    title.className = "task-title";
+    title.textContent = t.title || "新任务";
+    title.title = t.title || "新任务";
+    const meta = document.createElement("div");
+    meta.className = "task-meta";
+    const time = document.createElement("span");
+    time.textContent = fmtTime(t.updatedAt);
+    const turns = document.createElement("span");
+    turns.textContent = `${t.messages.filter(m => m.role === "user").length} 轮`;
+    meta.append(time, turns);
+    if (currentTask && t.id === currentTask.id) {
+      const badge = document.createElement("span");
+      badge.className = "task-badge";
+      badge.textContent = "当前";
+      meta.append(badge);
+    }
+    info.append(title, meta);
+
+    const del = document.createElement("button");
+    del.className = "task-del";
+    del.title = "删除该任务";
+    del.textContent = "×";
+    li.append(info, del);
+    taskListEl.appendChild(li);
+  });
+}
+function renderTask(task) {
+  messagesEl.innerHTML = "";
+  if (!task.messages.length) { // 新会话刚建的空任务
+    addBubble("新任务已创建，说说你想做什么吧。", "assistant");
+    return;
+  }
+  task.messages.forEach(m => {
+    const bubble = addBubble(m.text || "(空回复)", m.role);
+    if (m.role === "assistant" && m.text) fillMarkdown(bubble, m.text);
+  });
+}
+function showWelcome(text) {
+  viewId = null;
+  messagesEl.innerHTML = "";
+  addBubble(text, "assistant");
+  renderSidebar();
+}
+function removeTask(id) {
+  const idx = tasks.findIndex(t => t.id === id);
+  if (idx < 0) return;
+  tasks.splice(idx, 1);
+  if (currentTask && currentTask.id === id) { currentTask = null; syncedTaskId = null; }
+  if (viewId === id) showWelcome("任务已删除。随便聊点什么开始新的对话吧。");
+  saveTasks();
+  renderSidebar();
+}
+// 点击任务 = 切回该任务继续对话（服务端只有一个会话，续聊时重放该任务历史）
+// 任务运行中也可以切换查看：流式输出绑在发起时的任务上，切走不影响它继续跑
+taskListEl.addEventListener("click", ev => {
+  const li = ev.target.closest("li[data-id]");
+  if (!li) return;
+  const id = Number(li.dataset.id);
+  if (ev.target.closest(".task-del")) { removeTask(id); return; }
+  const task = tasks.find(t => t.id === id);
+  if (!task) return;
+  currentTask = task;
+  viewId = id;
+  renderTask(task);
+  // 回到正在跑的任务：把仍在接收增量的流式气泡接回页面，避免看起来像中断
+  if (busy && liveView && liveView.taskId === id) {
+    messagesEl.appendChild(liveView.wrap);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+  renderSidebar();
+  inputEl.focus();
+});
+
+// ===== 侧栏宽度：拖动分隔线调整，持久化到 localStorage =====
+const SIDEBAR_W_KEY = "trae_sidebar_w";
+const SIDEBAR_MIN = 160, CHAT_MIN = 360, SIDEBAR_DEFAULT = 230;
+const bodyEl     = document.querySelector(".body");
+const sidebarEl  = document.getElementById("sidebar");
+const resizerEl  = document.getElementById("resizer");
+const narrowMQ   = window.matchMedia("(max-width: 640px)");
+// 会话栏至少保留 CHAT_MIN：需扣除分隔线自身宽度
+const clampSidebarW = w => Math.min(Math.max(w, SIDEBAR_MIN), Math.max(SIDEBAR_MIN, bodyEl.clientWidth - CHAT_MIN - resizerEl.offsetWidth));
+// 窄屏交给媒体查询的固定宽度，不应用拖动宽度
+function applySidebarW() {
+  if (narrowMQ.matches) { bodyEl.style.removeProperty("--sidebar-w"); return; }
+  const cur = parseFloat(bodyEl.style.getPropertyValue("--sidebar-w"));
+  const w = cur || Number(localStorage.getItem(SIDEBAR_W_KEY)) || SIDEBAR_DEFAULT;
+  bodyEl.style.setProperty("--sidebar-w", `${clampSidebarW(w)}px`);
+}
+applySidebarW();
+window.addEventListener("resize", applySidebarW); // 窗口变窄时重新夹取宽度
+
+resizerEl.addEventListener("pointerdown", ev => {
+  ev.preventDefault();
+  resizerEl.setPointerCapture(ev.pointerId);
+  const startX = ev.clientX;
+  const startW = sidebarEl.getBoundingClientRect().width;
+  bodyEl.classList.add("resizing");
+  const move = e => bodyEl.style.setProperty("--sidebar-w", `${clampSidebarW(startW + e.clientX - startX)}px`);
+  const up = () => {
+    resizerEl.removeEventListener("pointermove", move);
+    resizerEl.removeEventListener("pointerup", up);
+    resizerEl.removeEventListener("pointercancel", up);
+    bodyEl.classList.remove("resizing");
+    localStorage.setItem(SIDEBAR_W_KEY, String(Math.round(sidebarEl.getBoundingClientRect().width)));
+  };
+  resizerEl.addEventListener("pointermove", move);
+  resizerEl.addEventListener("pointerup", up);
+  resizerEl.addEventListener("pointercancel", up);
+});
+
 // ===== 发送：POST /api/chat（SSE 流式） =====
 let busy = false;
 let abortController = null; // 任务中非空；abort() 断开 SSE，后端断连即取消 prompt
+let liveView = null;        // 运行中的流式气泡：{ taskId, wrap }，切走再切回时接回页面
 async function sendMessage() {
   const text = inputEl.value.trim();
   if (!text || busy) return;
@@ -188,14 +355,33 @@ async function sendMessage() {
   sendBtn.classList.add("canceling");
   abortController = new AbortController();
   inputEl.value = "";
+
+  if (!currentTask) { // 首条消息开启新任务，清掉欢迎语
+    messagesEl.innerHTML = "";
+    currentTask = { id: Date.now(), title: taskTitle(text), createdAt: Date.now(), updatedAt: Date.now(), messages: [] };
+    tasks.push(currentTask);
+    viewId = currentTask.id;
+  }
+  // 服务端只有一个 ACP 会话：切到未同步的任务时重置会话，并重放该任务历史作为上下文
+  if (!currentTask.title) currentTask.title = taskTitle(text);
+  const needReset = currentTask.id !== syncedTaskId;
+  const context = needReset ? buildTaskContext(currentTask) : "";
+  const task = currentTask;
+
+  task.messages.push({ role: "user", text });
+  task.updatedAt = Date.now();
+  saveTasks();
+  renderSidebar();
   addBubble(text, "user");
 
   const bubble = addBubble("思考中…", "assistant", "typing");
+  liveView = { taskId: task.id, wrap: bubble.parentElement };
   const placeholder = bubble.firstChild; // “思考中…” 文本节点
   const content = document.createElement("div"); // markdown 渲染目标，与事件区隔离
   bubble.appendChild(content);
   const extras = createExtras(bubble);
   let replyText = "";
+  let failure = "";
   let rendered = false;
 
   const render = () => {
@@ -223,11 +409,16 @@ async function sendMessage() {
   };
 
   try {
+    if (needReset) { // 重置后 agent 的上下文才与所选任务一致（失败不阻断发送）
+      try { await fetch(`${API_BASE}/api/session/reset`, { method: "POST" }); } catch {}
+      checkHealth();
+    }
+    syncedTaskId = task.id;
     const res = await fetch(`${API_BASE}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       // SSE 长连接：关闭服务端超时（0）；点「取消」abort 断连，后端会取消 prompt
-      body: JSON.stringify({ message: text, timeout: 0 }),
+      body: JSON.stringify({ message: context + text, timeout: 0 }),
       signal: abortController.signal,
     });
     if (!res.ok) {
@@ -262,13 +453,23 @@ async function sendMessage() {
     if (err.name === "AbortError") {
       // 用户主动取消：已收到的部分回复保留，无内容则标注取消
       if (!rendered) content.textContent = replyText || "⏹ 已取消";
+      if (!replyText) failure = "⏹ 已取消";
     } else {
+      failure = "请求失败：" + (err.message || "未知错误");
       bubble.classList.add("error");
       const d = document.createElement("div");
-      d.textContent = "请求失败：" + (err.message || "未知错误");
+      d.textContent = failure;
       bubble.appendChild(d);
     }
   } finally {
+    // 回复落盘到发起消息时所属的任务（失败/取消也记录，便于回看）
+    task.messages.push({ role: "assistant", text: replyText || failure });
+    task.updatedAt = Date.now();
+    saveTasks();
+    // 期间切走过且当前没显示流式气泡时，按最终内容重绘，避免停留在半截回复
+    if (viewId === task.id && !(liveView && liveView.wrap.isConnected) && tasks.includes(task)) renderTask(task);
+    liveView = null;
+    renderSidebar();
     bubble.classList.remove("typing");
     busy = false;
     abortController = null;
@@ -286,8 +487,17 @@ resetBtn.addEventListener("click", async () => {
   try {
     const res = await fetch(`${API_BASE}/api/session/reset`, { method: "POST" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    // 已有空任务就复用它，避免连点产生多个空任务
+    if (!currentTask || currentTask.messages.length > 0) {
+      currentTask = { id: Date.now(), title: "", createdAt: Date.now(), updatedAt: Date.now(), messages: [] };
+      tasks.push(currentTask);
+      saveTasks();
+    }
+    viewId = currentTask.id;
+    syncedTaskId = currentTask.id; // 服务端刚重置，会话即对应这个新任务
     messagesEl.innerHTML = "";
-    addBubble("已开启新会话，上下文已清空。", "assistant");
+    addBubble("已开启新会话，上下文已清空。随便聊点什么吧。", "assistant");
+    renderSidebar();
     checkHealth();
   } catch (err) {
     addBubble("新会话创建失败：" + err.message, "assistant", "error");
@@ -301,4 +511,4 @@ sendBtn.addEventListener("click", () => {
 });
 inputEl.addEventListener("keydown", e => { if (e.key === "Enter") sendMessage(); });
 
-addBubble("你好，我是 TRAE Agent（通过 traecli ACP 接入）。确保 trae_http.py 已在运行，然后随便聊点什么吧。", "assistant");
+showWelcome("你好，我是 TRAE Agent（通过 traecli ACP 接入）。确保 trae_http.py 已在运行，然后随便聊点什么吧。");
